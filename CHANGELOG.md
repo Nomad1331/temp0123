@@ -5,6 +5,7 @@ All notable changes to the Solo Leveling System will be documented in this file.
 
 ### Fixed
 - **Vercel Direct URL/Refresh 404 Error**: Added `vercel.json` with rewrites configuration to properly handle client-side routing. Previously, directly accessing any route other than `/` (e.g., `/customize`, `/gates`) or refreshing a page would show a 404 error because Vercel's server couldn't find the path. Now all routes are redirected to the SPA's index.html, allowing React Router to handle them.
+- **Import Data Black Screen Bug (Complete Fix)**: Extended the `hasMounted` pattern to Gates.tsx, ChallengesPanel.tsx, and Customize.tsx. These components were overwriting freshly imported localStorage data with stale React state on initial render. Now all components wait until after mount before persisting state changes.
 
 ## [1.18.0] - 2025-12-09
 
