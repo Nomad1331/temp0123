@@ -2,6 +2,19 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.17.0] - 2025-12-09
+
+### Changed
+- **Gates Redesign**: Each gate rank now has distinct difficulty mechanics
+  - **E-Rank**: 7 days, 0 habits required (all quests only)
+  - **D-Rank**: 7 days, 1 habit required daily
+  - **C-Rank**: 10 days, 2 habits required daily
+  - **B-Rank**: 10 days, 3 habits required daily
+  - **A-Rank**: 12 days, 4 habits required daily
+  - **S-Rank**: 14 days, 5 habits required daily
+  - Duration and habit requirements now clearly displayed on each gate card
+  - Simplified challenge logic - uses unified requiredHabits system instead of per-gate checks
+
 ## [1.16.0] - 2025-12-09
 
 ### Added

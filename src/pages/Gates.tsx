@@ -16,6 +16,7 @@ const DEFAULT_GATES: Gate[] = [
     loreText: "Even E-Rank gates can be deadly for the unprepared. Goblins are weak individually, but lethal in groups.",
     dailyChallenge: "Complete all daily quests",
     requiredDays: 7,
+    requiredHabits: 0,
     progress: {},
     losses: 0,
     startDate: null,
@@ -30,8 +31,9 @@ const DEFAULT_GATES: Gate[] = [
     rank: "D-Rank",
     description: "Darkness awaits. Defeat the Shadow Beast.",
     loreText: "The System has detected a D-Rank gate. Shadows move in ways they shouldn't. Something dangerous lurks within.",
-    dailyChallenge: "Complete all quests + 1 habit",
+    dailyChallenge: "Complete all quests + 1 habit daily",
     requiredDays: 7,
+    requiredHabits: 1,
     progress: {},
     losses: 0,
     startDate: null,
@@ -45,9 +47,10 @@ const DEFAULT_GATES: Gate[] = [
     name: "Temple of Chaos",
     rank: "C-Rank",
     description: "Ancient evil stirs. Challenge the Chaos Knight.",
-    loreText: "⚠️ WARNING: C-Rank threat detected. Multiple hunters have failed to clear this gate. Extreme caution advised.",
-    dailyChallenge: "Complete all quests + maintain 7-day streak",
-    requiredDays: 7,
+    loreText: "⚠️ WARNING: C-Rank threat detected. 10-day endurance trial. Only the disciplined survive.",
+    dailyChallenge: "Complete all quests + 2 habits daily for 10 days",
+    requiredDays: 10,
+    requiredHabits: 2,
     progress: {},
     losses: 0,
     startDate: null,
@@ -61,9 +64,10 @@ const DEFAULT_GATES: Gate[] = [
     name: "Frozen Citadel",
     rank: "B-Rank",
     description: "Eternal winter reigns. Face the Ice Monarch.",
-    loreText: "⚠️⚠️ SYSTEM ALERT: B-Rank gate emergence confirmed. Temperature anomaly detected. S-Rank hunters recommended.",
-    dailyChallenge: "Perfect week: all quests + all active habits",
-    requiredDays: 7,
+    loreText: "⚠️⚠️ SYSTEM ALERT: B-Rank gate emergence. 10-day trial of absolute discipline required.",
+    dailyChallenge: "Complete all quests + 3 habits daily for 10 days",
+    requiredDays: 10,
+    requiredHabits: 3,
     progress: {},
     losses: 0,
     startDate: null,
@@ -77,9 +81,10 @@ const DEFAULT_GATES: Gate[] = [
     name: "Dragon's Lair",
     rank: "A-Rank",
     description: "The apex predator awakens. Challenge the Red Dragon.",
-    loreText: "🔥 EMERGENCY ALERT: A-Rank Dragon Gate. Evacuation protocols in effect. Only the strongest dare enter.",
-    dailyChallenge: "Ultimate discipline: 100% completion for 7 days",
-    requiredDays: 7,
+    loreText: "🔥 EMERGENCY ALERT: A-Rank Dragon Gate. 12-day trial of supreme dedication. Only legends prevail.",
+    dailyChallenge: "Complete all quests + 4 habits daily for 12 days",
+    requiredDays: 12,
+    requiredHabits: 4,
     progress: {},
     losses: 0,
     startDate: null,
@@ -93,9 +98,10 @@ const DEFAULT_GATES: Gate[] = [
     name: "Monarch's Domain",
     rank: "S-Rank",
     description: "The final trial. Confront the Shadow Monarch.",
-    loreText: "⚫ NATIONAL EMERGENCY: S-Rank Gate. Reality itself warps. Only those who have transcended humanity may enter.",
-    dailyChallenge: "Perfection incarnate: 7-day flawless execution",
-    requiredDays: 7,
+    loreText: "⚫ NATIONAL EMERGENCY: S-Rank Gate. 14-day ultimate trial. Only those who have transcended humanity may enter.",
+    dailyChallenge: "Complete all quests + 5 habits daily for 14 days",
+    requiredDays: 14,
+    requiredHabits: 5,
     progress: {},
     losses: 0,
     startDate: null,
@@ -158,51 +164,29 @@ const Gates = () => {
     const today = new Date().toISOString().split("T")[0];
     const quests = storage.getQuests();
     const habits = storage.getHabits();
-    const streakData = storage.getStreak();
     
     setGates((prev) =>
       prev.map((gate) => {
         // Only auto-check for gates that are started and haven't completed today
         if (gate.startDate && gate.status === "active" && !gate.progress[today]) {
-          let challengeMet = false;
+          // Check if all quests are completed
+          const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
           
-          // Check specific gate challenges
-          if (gate.id === "1") {
-            // E-Rank: Complete all daily quests
-            challengeMet = quests.length > 0 && quests.every(q => q.completed);
-          } else if (gate.id === "2") {
-            // D-Rank: Complete all quests + 1 habit
-            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
-            const activeHabits = habits.filter(h => h.status === "active");
-            const anyHabitComplete = activeHabits.some(h => h.completionGrid[today]);
-            challengeMet = allQuestsComplete && (activeHabits.length === 0 || anyHabitComplete);
-          } else if (gate.id === "3") {
-            // C-Rank: Complete all quests + maintain 7-day streak
-            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
-            challengeMet = allQuestsComplete && streakData.currentStreak >= 7;
-          } else if (gate.id === "4") {
-            // B-Rank: Perfect week - all quests + all active habits
-            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
-            const activeHabits = habits.filter(h => h.status === "active");
-            const allHabitsComplete = activeHabits.length > 0 
-              ? activeHabits.every(h => h.completionGrid[today])
-              : false;
-            challengeMet = allQuestsComplete && (activeHabits.length === 0 || allHabitsComplete);
-          } else if (gate.id === "5" || gate.id === "6") {
-            // A-Rank & S-Rank: Ultimate discipline - 100% completion
-            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
-            const activeHabits = habits.filter(h => h.status === "active");
-            const allHabitsComplete = activeHabits.length > 0 
-              ? activeHabits.every(h => h.completionGrid[today])
-              : allQuestsComplete;
-            challengeMet = allQuestsComplete && allHabitsComplete;
-          }
+          // Check habits requirement based on gate's requiredHabits
+          const activeHabits = habits.filter(h => h.status === "active");
+          const completedHabitsToday = activeHabits.filter(h => h.completionGrid[today]).length;
+          
+          // Gate requires: all quests complete + at least requiredHabits habits completed
+          const habitsRequirementMet = gate.requiredHabits === 0 || 
+            (activeHabits.length >= gate.requiredHabits && completedHabitsToday >= gate.requiredHabits);
+          
+          const challengeMet = allQuestsComplete && habitsRequirementMet;
           
           if (challengeMet) {
             const newProgress = { ...gate.progress, [today]: true };
             const completedDays = Object.values(newProgress).filter(Boolean).length;
             
-            // Auto-complete gate if all 7 days are done
+            // Auto-complete gate if all required days are done
             if (completedDays === gate.requiredDays) {
               setTimeout(() => {
                 completeGate(gate.id);
@@ -464,6 +448,10 @@ const Gates = () => {
               <div className="p-3 bg-background/50 border border-border rounded-lg mb-4">
                 <p className="text-xs text-muted-foreground mb-1">Daily Challenge (Auto-completes)</p>
                 <p className="text-sm font-semibold text-foreground">{gate.dailyChallenge}</p>
+                <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                  <span>📅 {gate.requiredDays} days</span>
+                  <span>🎯 {gate.requiredHabits} habits required</span>
+                </div>
               </div>
 
               {/* 7-Day Progress */}

@@ -77,7 +77,8 @@ export interface Gate {
   loreText: string;
   dailyChallenge: string;
   requiredDays: number;
-  progress: Record<string, boolean>; // date string -> completed (7 days max)
+  requiredHabits: number; // Minimum active habits required to complete daily challenge
+  progress: Record<string, boolean>; // date string -> completed (days based on requiredDays)
   losses: number;
   startDate: string | null;
   endDate: string | null;
