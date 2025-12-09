@@ -9,6 +9,11 @@ All notable changes to the Solo Leveling System will be documented in this file.
   - Pending quests stay at the top for easier access
   - Smooth fade animation when quests reorder
   - Completed quests appear slightly faded to visually distinguish them
+- **Quest Drag & Drop Reordering**: Manually prioritize quests by dragging
+  - Grip handle on each quest card for intuitive drag interaction
+  - Works with touch and mouse
+  - Order persists in localStorage
+  - Visual feedback during drag (scale and shadow effects)
 
 ### Added
 - **Data Import/Export System**: Full backup and restore functionality in Customize page
