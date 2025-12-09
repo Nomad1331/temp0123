@@ -1,6 +1,10 @@
 # CHANGELOG
 
 All notable changes to the Solo Leveling System will be documented in this file.
+## [1.18.1] - 2025-12-09
+
+### Fixed
+- **Vercel Direct URL/Refresh 404 Error**: Added `vercel.json` with rewrites configuration to properly handle client-side routing. Previously, directly accessing any route other than `/` (e.g., `/customize`, `/gates`) or refreshing a page would show a 404 error because Vercel's server couldn't find the path. Now all routes are redirected to the SPA's index.html, allowing React Router to handle them.
 
 ## [1.18.0] - 2025-12-09
 
