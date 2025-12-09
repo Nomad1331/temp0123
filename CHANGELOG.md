@@ -2,6 +2,24 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.16.0] - 2025-12-09
+
+### Added
+- **Data Import/Export System**: Full backup and restore functionality in Customize page
+  - Export all data (stats, quests, habits, gates, rewards, challenges, streaks, XP history) to JSON file
+  - Import data from backup file to restore progress
+  - Includes version tracking for future compatibility
+  - Located in new "Data Management" section in Customize page
+
+### Fixed
+- **Necromancer Hard Mode Penalty**: No longer deletes custom quests and rewards
+  - Previously wiped all quests completely, now only resets completion status
+  - Preserves user-created quests, rewards, and habits structure
+  - Resets streak data as intended but keeps data configurations
+- **Necromancer Confirmation Text**: Removed confusing full-stop from confirmation phrase
+  - Changed from "I accept this contract." to "I accept this contract"
+  - Users no longer get stuck trying to match the exact punctuation
+
 ## [1.15.1] - 2025-12-04
 
 ### Fixed

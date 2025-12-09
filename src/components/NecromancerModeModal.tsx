@@ -16,7 +16,7 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
   const [showHardConfirm, setShowHardConfirm] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   
-  const isConfirmValid = confirmText.toLowerCase() === "i accept this contract.";
+  const isConfirmValid = confirmText.toLowerCase() === "i accept this contract";
 
   const handleNormalSelect = () => {
     playSuccess();
@@ -197,12 +197,12 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
 
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground text-center">
-                  Type <span className="text-red-400 font-mono">"I accept this contract."</span> to confirm:
+                  Type <span className="text-red-400 font-mono">"I accept this contract"</span> to confirm:
                 </p>
                 <Input
                   value={confirmText}
                   onChange={(e) => setConfirmText(e.target.value)}
-                  placeholder="I accept this contract."
+                  placeholder="I accept this contract"
                   className="bg-background/50 border-red-500/30 focus:border-red-500 text-center"
                 />
               </div>

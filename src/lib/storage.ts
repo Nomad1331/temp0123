@@ -246,6 +246,58 @@ export const storage = {
   setGates: (gates: Gate[]) => {
     localStorage.setItem("soloLevelingGates", JSON.stringify(gates));
   },
+  // Export all data
+  exportAllData: (): string => {
+    const exportData = {
+      version: "1.16.0",
+      exportDate: new Date().toISOString(),
+      stats: storage.getStats(),
+      settings: storage.getSettings(),
+      quests: storage.getQuests(),
+      habits: storage.getHabits(),
+      gates: storage.getGates(),
+      streak: storage.getStreak(),
+      xpHistory: storage.getXPHistory(),
+      rewards: JSON.parse(localStorage.getItem("soloLevelingRewards") || "[]"),
+      challenges: JSON.parse(localStorage.getItem("soloLevelingChallenges") || "[]"),
+      necroChallenge: JSON.parse(localStorage.getItem("soloLevelingNecroChallenge") || "null"),
+      claimedChallenges: JSON.parse(localStorage.getItem("soloLevelingClaimedChallenges") || "{}"),
+      activeBoost: JSON.parse(localStorage.getItem("soloLevelingActiveBoost") || "null"),
+      lastReset: storage.getLastReset(),
+    };
+    return JSON.stringify(exportData, null, 2);
+  },
+
+  // Import all data
+  importAllData: (jsonString: string): { success: boolean; error?: string } => {
+    try {
+      const data = JSON.parse(jsonString);
+      
+      // Validate that this is a valid export file
+      if (!data.version || !data.stats) {
+        return { success: false, error: "Invalid data format - missing required fields" };
+      }
+
+      // Import all data
+      if (data.stats) storage.setStats(data.stats);
+      if (data.settings) storage.setSettings(data.settings);
+      if (data.quests) storage.setQuests(data.quests);
+      if (data.habits) storage.setHabits(data.habits);
+      if (data.gates) storage.setGates(data.gates);
+      if (data.streak) storage.setStreak(data.streak);
+      if (data.xpHistory) storage.setXPHistory(data.xpHistory);
+      if (data.rewards) localStorage.setItem("soloLevelingRewards", JSON.stringify(data.rewards));
+      if (data.challenges) localStorage.setItem("soloLevelingChallenges", JSON.stringify(data.challenges));
+      if (data.necroChallenge !== undefined) localStorage.setItem("soloLevelingNecroChallenge", JSON.stringify(data.necroChallenge));
+      if (data.claimedChallenges) localStorage.setItem("soloLevelingClaimedChallenges", JSON.stringify(data.claimedChallenges));
+      if (data.activeBoost !== undefined) localStorage.setItem("soloLevelingActiveBoost", JSON.stringify(data.activeBoost));
+      if (data.lastReset) storage.setLastReset(data.lastReset);
+
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: "Failed to parse JSON data" };
+    }
+  },
 };
 
 // Helper function to calculate total XP needed to reach a level

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { storage } from "@/lib/storage";
 import { toast } from "@/hooks/use-toast";
-import { Home, Lock, Upload, X, Skull } from "lucide-react";
+import { Home, Lock, Upload, X, Download, FileUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { CARD_FRAMES, getRarityColor } from "@/lib/cardFrames";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -35,6 +35,7 @@ const Customize = () => {
   const { stats } = usePlayerStats();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [selectedAvatar, setSelectedAvatar] = useState(stats.avatar || "default");
   const [selectedTitle, setSelectedTitle] = useState(stats.title || "Awakened Hunter");
   const [customName, setCustomName] = useState(stats.name);
@@ -82,6 +83,66 @@ const Customize = () => {
     setSelectedAvatar("warrior");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+  };
+
+  // Export data handler
+  const handleExportData = () => {
+    try {
+      const data = storage.exportAllData();
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `solo-leveling-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "📦 Data Exported",
+        description: "Your progress has been saved to a file",
+      });
+    } catch (error) {
+      toast({
+        title: "❌ Export Failed",
+        description: "Failed to export data",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Import data handler
+  const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result as string;
+      const result = storage.importAllData(content);
+      
+      if (result.success) {
+        toast({
+          title: "✅ Data Imported",
+          description: "Your progress has been restored. Refreshing...",
+        });
+        // Refresh the page to load new data
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        toast({
+          title: "❌ Import Failed",
+          description: result.error || "Invalid file format",
+          variant: "destructive",
+        });
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset the input
+    if (importInputRef.current) {
+      importInputRef.current.value = "";
     }
   };
 
@@ -343,6 +404,42 @@ const Customize = () => {
               <p className="text-sm text-muted-foreground mt-2">Level {stats.level} • {stats.rank}</p>
             </div>
           </div>
+        </Card>
+
+        {/* Data Management */}
+        <Card className="p-6 bg-card border-primary/30 lg:col-span-2">
+          <h2 className="text-2xl font-bold text-primary mb-4 font-cinzel">Data Management</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Export your progress to a file for backup, or import from a previous backup.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Button
+              onClick={handleExportData}
+              variant="outline"
+              className="gap-2 border-primary/50 hover:bg-primary/10"
+            >
+              <Download className="w-4 h-4" />
+              Export All Data
+            </Button>
+            <Button
+              onClick={() => importInputRef.current?.click()}
+              variant="outline"
+              className="gap-2 border-secondary/50 hover:bg-secondary/10"
+            >
+              <FileUp className="w-4 h-4" />
+              Import Data
+            </Button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json"
+              onChange={handleImportData}
+              className="hidden"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            ⚠️ Importing will overwrite all current data. Make sure to export first if needed.
+          </p>
         </Card>
 
         {/* Auto-save indicator */}

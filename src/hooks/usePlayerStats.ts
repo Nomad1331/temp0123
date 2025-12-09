@@ -228,7 +228,7 @@ export const usePlayerStats = () => {
     });
   };
 
-  // Necromancer Hard Mode penalty: Complete reset
+  // Necromancer Hard Mode penalty: Complete reset (stats/currencies only, keep user data structures)
   const applyNecromancerHardPenalty = () => {
     setStats((prev) => ({
       ...prev,
@@ -245,13 +245,22 @@ export const usePlayerStats = () => {
       sense: 10,
       availablePoints: 0,
       rank: "E-Rank",
-      titles: [],
+      title: "Awakened Hunter",
       unlockedClasses: [],
-      // Keep unlockedCardFrames
+      // Keep: name, avatar, selectedCardFrame, unlockedCardFrames, isFirstTime
     }));
     
-    // Reset quests
-    storage.setQuests([]);
+    // Reset quests completion status but keep the quests themselves
+    const currentQuests = storage.getQuests();
+    storage.setQuests(currentQuests.map(q => ({ ...q, completed: false })));
+    
+    // Reset streak
+    storage.setStreak({
+      currentStreak: 0,
+      longestStreak: 0,
+      lastCompletionDate: null,
+      totalRewards: 0
+    });
   };
 
   // Apply Hard Mode rewards
