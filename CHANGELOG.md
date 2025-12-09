@@ -5,6 +5,12 @@ All notable changes to the Solo Leveling System will be documented in this file.
 ## [1.16.0] - 2025-12-09
 
 ### Added
+- **Quest Auto-Sort**: Completed quests now automatically move to the bottom of the list
+  - Pending quests stay at the top for easier access
+  - Smooth fade animation when quests reorder
+  - Completed quests appear slightly faded to visually distinguish them
+
+### Added
 - **Data Import/Export System**: Full backup and restore functionality in Customize page
   - Export all data (stats, quests, habits, gates, rewards, challenges, streaks, XP history) to JSON file
   - Import data from backup file to restore progress
