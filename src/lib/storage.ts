@@ -250,7 +250,7 @@ export const storage = {
   // Export all data
   exportAllData: (): string => {
     const exportData = {
-      version: "1.16.0",
+      version: "1.18.0",
       exportDate: new Date().toISOString(),
       stats: storage.getStats(),
       settings: storage.getSettings(),

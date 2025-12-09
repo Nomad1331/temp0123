@@ -19,11 +19,20 @@ const emitLevelUp = (level: number, pointsEarned: number) => {
 };
 
 export const usePlayerStats = () => {
-  const [stats, setStats] = useState<PlayerStats>(storage.getStats());
+  const [stats, setStats] = useState<PlayerStats>(() => storage.getStats());
+  const [hasMounted, setHasMounted] = useState(false);
 
+  // Mark as mounted after first render to prevent overwriting imported data
   useEffect(() => {
-    storage.setStats(stats);
-  }, [stats]);
+    setHasMounted(true);
+  }, []);
+
+  // Only save to localStorage after the component has mounted and stats change
+  useEffect(() => {
+    if (hasMounted) {
+      storage.setStats(stats);
+    }
+  }, [stats, hasMounted]);
 
   const addXP = (amount: number, source?: { type: "quest" | "habit" | "gate" | "streak" | "other"; description: string }) => {
     setStats((prev) => {

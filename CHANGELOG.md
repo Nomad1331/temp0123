@@ -2,6 +2,18 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.18.0] - 2025-12-09
+
+### Fixed
+- **Import Data Black Screen Bug**: Fixed an issue where importing backup data would cause a black/blank screen. The problem was that the `usePlayerStats` hook was immediately saving the old React state back to localStorage on component mount, overwriting the freshly imported data before it could be read. Added `hasMounted` state tracking to prevent this overwrite on initial render.
+
+### Changed
+- **Gates Page Dynamic Day Text**: Updated all hardcoded "7-day" references to use dynamic text based on each gate's actual `requiredDays` property:
+  - Gate entry toast now shows the correct number of days (e.g., "Your 10-day challenge has begun!")
+  - Header description changed from "7-day commitment challenges" to "Multi-day commitment challenges"
+  - System notice updated from "7 consecutive days" to "required consecutive days"
+  - This properly reflects that different gates have different duration requirements (7, 10, 12, or 14 days)
+
 ## [1.17.0] - 2025-12-09
 
 ### Changed

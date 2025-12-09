@@ -244,7 +244,7 @@ const Gates = () => {
     );
     toast({
       title: "⚔️ GATE ENTERED",
-      description: "Your 7-day challenge has begun! Complete your daily challenge to progress.",
+      description: `Your ${gate.requiredDays}-day challenge has begun! Complete your daily challenge to progress.`,
     });
   };
 
@@ -367,7 +367,7 @@ const Gates = () => {
           GATES
         </h1>
         <p className="text-muted-foreground">
-          7-day commitment challenges. Clear gates to earn massive rewards. Daily challenges auto-complete when requirements are met.
+          Multi-day commitment challenges. Clear gates to earn massive rewards. Daily challenges auto-complete when requirements are met.
         </p>
       </div>
 
@@ -378,7 +378,7 @@ const Gates = () => {
           <div>
             <p className="text-destructive font-bold">⚠️ SYSTEM NOTICE</p>
             <p className="text-sm text-muted-foreground">
-              Gates are dangerous. Complete your daily challenge for 7 consecutive days to clear. Only one gate can be active at a time. Failure results in harsh penalties: -10% XP, -10% Credits, -5 all stats, -1 level.
+              Gates are dangerous. Complete your daily challenge for the required consecutive days to clear. Only one gate can be active at a time. Failure results in harsh penalties: -10% XP, -10% Credits, -5 all stats, -1 level.
             </p>
           </div>
         </div>
