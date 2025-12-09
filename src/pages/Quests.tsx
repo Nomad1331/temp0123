@@ -15,6 +15,22 @@ import { playSuccess } from "@/lib/sounds";
 import { RewardCentre } from "@/components/RewardCentre";
 import { ChallengesPanel } from "@/components/ChallengesPanel";
 import { XPBoostShop } from "@/components/XPBoostShop";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  rectSortingStrategy,
+} from "@dnd-kit/sortable";
+import { SortableQuestCard } from "@/components/SortableQuestCard";
 
 const Quests = () => {
   const [quests, setQuests] = useState<DailyQuest[]>(storage.getQuests());
@@ -29,6 +45,33 @@ const Quests = () => {
   });
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end for reordering
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setQuests((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        const newOrder = arrayMove(items, oldIndex, newIndex);
+        storage.setQuests(newOrder);
+        return newOrder;
+      });
+    }
+  };
 
   // Auto-reset quests at midnight based on user's timezone
   useEffect(() => {
@@ -461,60 +504,29 @@ const Quests = () => {
         </Dialog>
       </div>
 
-      {/* Quests Grid */}
-      <div className="grid md:grid-cols-2 gap-4 mb-6">
-        {[...quests].sort((a, b) => Number(a.completed) - Number(b.completed)).map((quest) => (
-          <Card
-            key={quest.id}
-            className={`p-6 transition-all duration-500 animate-fade-in ${
-              quest.completed
-                ? "bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/50 shadow-[0_0_20px_hsl(var(--neon-cyan)/0.3)] opacity-70"
-                : "bg-card border-border hover:border-secondary/30"
-            }`}
-          >
-            <div className="flex items-start gap-4">
-              <Checkbox
-                checked={quest.completed}
-                onCheckedChange={() => completeQuest(quest.id)}
-                className="mt-1"
+      {/* Quests Grid with Drag and Drop */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={[...quests].sort((a, b) => Number(a.completed) - Number(b.completed)).map(q => q.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className="grid md:grid-cols-2 gap-4 mb-6">
+            {[...quests].sort((a, b) => Number(a.completed) - Number(b.completed)).map((quest) => (
+              <SortableQuestCard
+                key={quest.id}
+                quest={quest}
+                onComplete={completeQuest}
+                onEdit={openEditDialog}
+                onDelete={deleteQuest}
               />
-              <div className="flex-1">
-                <h3
-                  className={`text-lg font-bold mb-2 ${
-                    quest.completed ? "text-primary line-through" : "text-foreground"
-                  }`}
-                >
-                  {quest.name}
-                </h3>
-                <div className="flex gap-4 text-sm">
-                  <span className="text-primary">+{quest.xpReward} XP</span>
-                  <span className="text-secondary">
-                    {quest.statBoost.stat} +{quest.statBoost.amount}
-                  </span>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => openEditDialog(quest)}
-                  className="h-8 w-8 text-secondary hover:text-secondary hover:bg-secondary/10"
-                >
-                  <Pencil className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => deleteQuest(quest.id)}
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
 
       {/* Next Reset Info */}
       <div className="flex justify-center">
