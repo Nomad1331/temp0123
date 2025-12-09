@@ -36,6 +36,7 @@ const Customize = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [hasMounted, setHasMounted] = useState(false);
   const [selectedAvatar, setSelectedAvatar] = useState(stats.avatar || "default");
   const [selectedTitle, setSelectedTitle] = useState(stats.title || "Awakened Hunter");
   const [customName, setCustomName] = useState(stats.name);
@@ -44,6 +45,11 @@ const Customize = () => {
     stats.avatar && !AVATAR_OPTIONS.find(a => a.id === stats.avatar) ? stats.avatar : null
   );
   const unlockedFrames = stats.unlockedCardFrames || ["default"];
+
+  // Mark as mounted after first render to prevent overwriting imported data
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -158,14 +164,16 @@ const Customize = () => {
     storage.setStats(updatedStats);
   }, [stats, customName, selectedAvatar, selectedTitle, selectedCardFrame]);
 
-  // Auto-save whenever any customization changes
+  // Auto-save whenever any customization changes - only after mount
   useEffect(() => {
+    if (!hasMounted) return;
+    
     const timeoutId = setTimeout(() => {
       saveCustomization();
     }, 300); // 300ms debounce
 
     return () => clearTimeout(timeoutId);
-  }, [saveCustomization]);
+  }, [saveCustomization, hasMounted]);
 
   return (
     <div className="container mx-auto px-4 py-8 pt-24">

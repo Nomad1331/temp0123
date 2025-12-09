@@ -12,6 +12,8 @@ import { NecromancerModeModal } from "./NecromancerModeModal";
 
 export const ChallengesPanel = () => {
   const { addXP, addGold, addCredits, stats, unlockClass, applyHardModeRewards, applyNecromancerNormalPenalty, applyNecromancerHardPenalty } = usePlayerStats();
+  const [hasMounted, setHasMounted] = useState(false);
+  
   // Track claimed challenges to prevent re-claiming on reload
   const [claimedChallenges, setClaimedChallenges] = useState<Record<string, string>>(() => {
     const stored = localStorage.getItem("soloLevelingClaimedChallenges");
@@ -42,14 +44,23 @@ export const ChallengesPanel = () => {
   // Check if necromancer is already unlocked
   const isNecromancerUnlocked = stats.unlockedClasses?.includes("necromancer") || false;
 
-  // Save claimed challenges to localStorage
+  // Mark as mounted after first render to prevent overwriting imported data
   useEffect(() => {
-    localStorage.setItem("soloLevelingClaimedChallenges", JSON.stringify(claimedChallenges));
-  }, [claimedChallenges]);
+    setHasMounted(true);
+  }, []);
+
+  // Save claimed challenges to localStorage - only after mount
+  useEffect(() => {
+    if (hasMounted) {
+      localStorage.setItem("soloLevelingClaimedChallenges", JSON.stringify(claimedChallenges));
+    }
+  }, [claimedChallenges, hasMounted]);
 
   useEffect(() => {
-    localStorage.setItem("soloLevelingChallenges", JSON.stringify(challenges));
-  }, [challenges]);
+    if (hasMounted) {
+      localStorage.setItem("soloLevelingChallenges", JSON.stringify(challenges));
+    }
+  }, [challenges, hasMounted]);
 
   // Check and update challenge progress
   useEffect(() => {
@@ -230,10 +241,12 @@ export const ChallengesPanel = () => {
     });
   };
 
-  // Save necro challenge to localStorage
+  // Save necro challenge to localStorage - only after mount
   useEffect(() => {
-    localStorage.setItem("soloLevelingNecroChallenge", JSON.stringify(necroChallenge));
-  }, [necroChallenge]);
+    if (hasMounted) {
+      localStorage.setItem("soloLevelingNecroChallenge", JSON.stringify(necroChallenge));
+    }
+  }, [necroChallenge, hasMounted]);
 
   const claimNecromancerReward = () => {
     if (necroChallenge.status !== "completed" || isNecromancerUnlocked) return;

@@ -132,6 +132,7 @@ const RANK_GLOW = {
 
 const Gates = () => {
   const { stats, addXP, addGold, applyGatePenalty } = usePlayerStats();
+  const [hasMounted, setHasMounted] = useState(false);
   const [gates, setGates] = useState<Gate[]>(() => {
     const stored = storage.getGates();
     if (stored.length === 0) {
@@ -141,9 +142,17 @@ const Gates = () => {
     return stored;
   });
 
+  // Mark as mounted after first render to prevent overwriting imported data
   useEffect(() => {
-    storage.setGates(gates);
-  }, [gates]);
+    setHasMounted(true);
+  }, []);
+
+  // Only save to localStorage after component has mounted and gates change
+  useEffect(() => {
+    if (hasMounted) {
+      storage.setGates(gates);
+    }
+  }, [gates, hasMounted]);
 
   // Check gate unlock status based on player level
   useEffect(() => {
