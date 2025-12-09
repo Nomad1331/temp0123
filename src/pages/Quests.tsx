@@ -463,12 +463,12 @@ const Quests = () => {
 
       {/* Quests Grid */}
       <div className="grid md:grid-cols-2 gap-4 mb-6">
-        {quests.map((quest) => (
+        {[...quests].sort((a, b) => Number(a.completed) - Number(b.completed)).map((quest) => (
           <Card
             key={quest.id}
-            className={`p-6 transition-all duration-300 ${
+            className={`p-6 transition-all duration-500 animate-fade-in ${
               quest.completed
-                ? "bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/50 shadow-[0_0_20px_hsl(var(--neon-cyan)/0.3)]"
+                ? "bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/50 shadow-[0_0_20px_hsl(var(--neon-cyan)/0.3)] opacity-70"
                 : "bg-card border-border hover:border-secondary/30"
             }`}
           >
